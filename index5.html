@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avoid 25 💀</title>
+    
+    <!-- TAILWIND CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- PYSCRIPT (Latest Stable) -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    
+    <style>
+        /* Essential custom animations only */
+        .spin-coin { animation: coinflip 0.6s infinite linear; }
+        @keyframes coinflip { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+        /* Hide standard PyScript loading text to use our own */
+        .py-loading { visibility: hidden !important; }
+    </style>
+</head>
+<body class="h-full bg-slate-950 flex items-center justify-center overflow-hidden">
+
+    <!-- CUSTOM LOADER -->
+    <div id="custom-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 transition-opacity duration-700">
+        <div class="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mb-4"></div>
+        <div class="text-blue-400 font-bold text-xl tracking-widest">LOADING PYTHON</div>
+    </div>
+
+    <!-- MAIN CONTAINER: Using 'mx-auto' and flex to force centering -->
+    <div class="w-full max-w-md px-4 mx-auto">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-2xl text-center relative overflow-hidden">
+            
+            <!-- Subtle Background glow -->
+            <div class="absolute -top-20 -left-20 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -right-20 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Header -->
+            <h1 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-600 mb-2 relative z-10">
+                Avoid 25
+            </h1>
+            <p class="text-slate-400 font-medium mb-8 relative z-10">Don't be the one to hit 25!</p>
+
+            <!-- Status Bar -->
+            <div class="bg-slate-950/50 border border-slate-800 p-4 rounded-2xl min-h-[80px] flex items-center justify-center mb-8 backdrop-blur-sm">
+                <div id="status_text" class="text-amber-400 text-xl font-bold">Initializing...</div>
+            </div>
+
+            <!-- Score Display -->
+            <div class="mb-8 relative">
+                 <div class="text-blue-500 font-extrabold text-xs tracking-[0.3em] uppercase mb-2">Current Total</div>
+                 <div id="score" class="text-8xl font-black text-emerald-500 transition-all drop-shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                     0
+                 </div>
+            </div>
+
+            <!-- Coin Visual -->
+            <div id="coin_container" class="mb-8 h-32 flex justify-center items-center">
+                 <div id="coin" class="w-28 h-28 bg-gradient-to-br from-amber-300 to-amber-600 rounded-full flex items-center justify-center border-4 border-amber-200 text-6xl shadow-lg relative z-10">
+                    ?
+                </div>
+            </div>
+
+            <!-- CONTROLS AREA -->
+            <div class="relative z-10">
+                <!-- Toss UI -->
+                <div id="toss_ui" class="flex gap-4 w-full">
+                    <button id="btn_heads" class="group flex-1 bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white py-4 rounded-2xl font-bold text-xl transition-all active:scale-95 shadow-lg shadow-blue-900/30 border border-blue-500/50">
+                        Heads <span class="group-hover:scale-110 inline-block transition-transform">🦅</span>
+                    </button>
+                    <button id="btn_tails" class="group flex-1 bg-gradient-to-br from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white py-4 rounded-2xl font-bold text-xl transition-all active:scale-95 shadow-lg shadow-amber-900/30 border border-amber-500/50">
+                        Tails <span class="group-hover:scale-110 inline-block transition-transform">🪙</span>
+                    </button>
+                </div>
+
+                <!-- Play UI -->
+                <div id="play_ui" class="hidden flex gap-3 w-full">
+                    <button id="btn_1" class="play-btn flex-1 bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white py-4 rounded-2xl font-black text-3xl transition-all active:scale-95 shadow-lg shadow-emerald-900/20 border border-emerald-500/50">+1</button>
+                    <button id="btn_2" class="play-btn flex-1 bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white py-4 rounded-2xl font-black text-3xl transition-all active:scale-95 shadow-lg shadow-emerald-900/20 border border-emerald-500/50">+2</button>
+                    <button id="btn_3" class="play-btn flex-1 bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white py-4 rounded-2xl font-black text-3xl transition-all active:scale-95 shadow-lg shadow-emerald-900/20 border border-emerald-500/50">+3</button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-10 pt-6 border-t border-slate-800/50">
+                <button id="btn_reset" class="text-slate-500 hover:text-blue-400 font-bold flex items-center justify-center mx-auto gap-2 transition-colors text-sm uppercase tracking-wider">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Restart Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PYSCRIPT CONFIG: Suppress terminal output -->
+    <script type="json" id="pyscript-config">
+    {
+        "terminal": false
+    }
+    </script>
+
+    <!-- PYTHON LOGIC -->
+    <script type="py">
+        import asyncio
+        import random
+        from js import document, window
+        from pyodide.ffi import create_proxy
+        from pyscript import when
+
+        # --- Global State ---
+        total = 0
+        player_choice = ""
+        is_game_over = False
+
+        # --- Helpers ---
+        def set_text(eid, txt):
+            el = document.getElementById(eid)
+            if el: el.innerText = txt
+
+        def set_visible(eid, visible):
+            el = document.getElementById(eid)
+            if visible:
+                el.classList.remove("hidden")
+                el.classList.add("flex")
+            else:
+                el.classList.add("hidden")
+                el.classList.remove("flex")
+
+        def update_score_display():
+            set_text("score", str(total))
+            score_el = document.getElementById("score")
+            # Reset base classes
+            score_el.className = "text-8xl font-black transition-all duration-500"
+            
+            if total >= 25:
+                 score_el.classList.add("text-red-600", "drop-shadow-[0_0_25px_rgba(220,38,38,0.5)]", "scale-110")
+            elif total >= 20:
+                score_el.classList.add("text-red-500", "drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]")
+            elif total >= 10:
+                score_el.classList.add("text-amber-400", "drop-shadow-[0_0_15px_rgba(251,191,36,0.3)]")
+            else:
+                score_el.classList.add("text-emerald-500", "drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]")
+
+        def enable_play_btns(enable):
+            btns = document.querySelectorAll(".play-btn")
+            for i in range(btns.length):
+                btn = btns.item(i)
+                btn.disabled = not enable
+                if enable:
+                    btn.classList.remove("opacity-50", "cursor-not-allowed", "grayscale")
+                else:
+                    btn.classList.add("opacity-50", "cursor-not-allowed", "grayscale")
+
+        # --- Game Logic ---
+        async def animate_coin():
+            coin = document.getElementById("coin")
+            coin.classList.add("spin-coin")
+            for i in range(10):
+                set_text("coin", "🦅" if i % 2 == 0 else "🪙")
+                await asyncio.sleep(0.08)
+            coin.classList.remove("spin-coin")
+
+        @when("click", "#btn_heads")
+        async def on_heads(e): await start_toss("Heads")
+
+        @when("click", "#btn_tails")
+        async def on_tails(e): await start_toss("Tails")
+
+        async def start_toss(choice):
+            global player_choice
+            player_choice = choice
+            set_text("status_text", f"Flipping... You called {choice}!")
+            document.getElementById("btn_heads").disabled = True
+            document.getElementById("btn_tails").disabled = True
+            
+            await animate_coin()
+            
+            result = random.choice(["Heads", "Tails"])
+            set_text("coin", "🦅" if result == "Heads" else "🪙")
+            
+            if result == player_choice:
+                set_text("status_text", f"{result}! You won the toss. YOUR TURN.")
+                set_visible("coin_container", False)
+                set_visible("toss_ui", False)
+                set_visible("play_ui", True)
+                enable_play_btns(True)
+            else:
+                set_text("status_text", f"{result}! Computer starts.")
+                set_visible("coin_container", False)
+                set_visible("toss_ui", False)
+                set_visible("play_ui", True)
+                enable_play_btns(False)
+                await asyncio.sleep(1.5)
+                await computer_turn()
+
+        def check_game_over(player_name):
+            global is_game_over
+            if total >= 25:
+                is_game_over = True
+                enable_play_btns(False)
+                if player_name == "You":
+                    set_text("status_text", "💀 You reached 25! GAME OVER.")
+                    window.alert("💀 Game Over! You hit 25.")
+                else:
+                    set_text("status_text", "🎉 Computer hit 25! YOU WIN!")
+                    window.alert("🎉 Victory! Computer hit 25.")
+                return True
+            return False
+
+        async def player_turn(num):
+            global total
+            if is_game_over: return
+            total += num
+            update_score_display()
+            if check_game_over("You"): return
+            set_text("status_text", "Computer is thinking...")
+            enable_play_btns(False)
+            await asyncio.sleep(1)
+            await computer_turn()
+
+        @when("click", "#btn_1")
+        async def move_1(e): await player_turn(1)
+        @when("click", "#btn_2")
+        async def move_2(e): await player_turn(2)
+        @when("click", "#btn_3")
+        async def move_3(e): await player_turn(3)
+
+        async def computer_turn():
+            global total
+            if is_game_over: return
+            rem = total % 4
+            move = 4 - rem if rem != 0 else random.randint(1, 3)
+            if total + move >= 25 and total < 24: move = 1
+            elif total >= 24: move = 1
+            total += move
+            update_score_display()
+            if check_game_over("Computer"): return
+            set_text("status_text", f"Computer chose +{move}. Your turn!")
+            enable_play_btns(True)
+
+        @when("click", "#btn_reset")
+        def reset_game(e=None):
+            global total, is_game_over
+            total = 0
+            is_game_over = False
+            update_score_display()
+            set_text("coin", "?")
+            set_text("status_text", "Start by tossing the coin! 🪙")
+            set_visible("coin_container", True)
+            set_visible("toss_ui", True)
+            set_visible("play_ui", False)
+            document.getElementById("btn_heads").disabled = False
+            document.getElementById("btn_tails").disabled = False
+
+        # --- Init ---
+        reset_game()
+        # Hide loader
+        loader = document.getElementById("custom-loader")
+        loader.style.opacity = "0"
+        # Remove it from DOM after fade out so it doesn't block clicks
+        async def remove_loader():
+            await asyncio.sleep(0.7)
+            loader.style.display = "none"
+        asyncio.ensure_future(remove_loader())
+
+    </script>
+</body>
+</html>
